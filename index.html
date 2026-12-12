@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Latihan Kuis HACCP</title>
+<meta name="claude:search" content="Aplikasi latihan kuis HACCP berbahasa Indonesia dengan tiga kuis siap pakai (M15 Benar/Salah, UTS Kuliah, UTS Praktikum), timer hitung mundur, penilaian otomatis, pembahasan, serta editor untuk menambah, mengubah soal dan membuat kuis baru. Mirip kuis Moodle untuk mahasiswa jaminan mutu pangan.">
+<style>
+:root{--bg:#eaf1ee;--card:#fff;--ink:#12302b;--mute:#5b7670;--line:#c8d8d3;--acc:#0f6b5c;--acc2:#fff;--bad:#b4331f;--ok:#17724a;--warn:#9a5b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d1a;--card:#162826;--ink:#e3f0ec;--mute:#93b0a9;--line:#2a4440;--acc:#4fc3ac;--acc2:#06201b;--bad:#ff8a73;--ok:#6fdca4;--warn:#f0b64a}}
+:root[data-theme=dark]{--bg:#0e1d1a;--card:#162826;--ink:#e3f0ec;--mute:#93b0a9;--line:#2a4440;--acc:#4fc3ac;--acc2:#06201b;--bad:#ff8a73;--ok:#6fdca4;--warn:#f0b64a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 8px}
+h1{font-size:2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+label{display:block;margin:12px 0 4px;font-weight:600}
+select,button{font:inherit}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:11px 16px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--acc2);border-color:var(--acc);font-weight:700}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+#tm{font:700 1.5rem Georgia,serif;font-variant-numeric:tabular-nums}
+#tm.low{color:var(--bad)}
+.ans{flex:1;padding:16px;font-weight:700;font-size:1.05rem}
+.ans.sel{background:var(--acc);color:var(--acc2);border-color:var(--acc)}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid button{width:40px;padding:8px 0;text-align:center}
+.grid .done{background:var(--line)}
+.grid .cur{outline:2px solid var(--acc)}
+.big{font:700 3rem Georgia,serif}
+.rv{border-left:5px solid var(--line)}
+.rv.ok{border-left-color:var(--ok)}.rv.no{border-left-color:var(--bad)}
+.tag{font-weight:700}.ok .tag{color:var(--ok)}.no .tag{color:var(--bad)}
+.note{color:var(--warn)}
+.mute{color:var(--mute)}
+
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}
+.opt.sel{background:var(--acc);color:var(--acc2);border-color:var(--acc);font-weight:700}
+[hidden]{display:none!important}
+button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T=(t,a,e,f)=>({t,o:['Benar','Salah'],a:a?0:1,e:e||'',f}),M=(t,o,a,e)=>({t,o,a,e:e||''});
+const Q15=[
+["Masa penyimpanan rekaman pemantauan HACCP disamakan untuk semua produk (maksimal 1 bulan) tanpa memperhatikan shelf-life.",0,"Retensi rekaman mengikuti umur simpan produk (shelf-life + margin)."],
+["Bahaya serpihan kayu dari palet bisa dikendalikan lewat PRP sanitasi dan penanganan palet, sehingga tidak perlu CCP.",1,"Bahaya yang cukup dikendalikan PRP tidak perlu dijadikan CCP."],
+["Suhu holding pasteurisasi susu turun di bawah batas kritis (71,5°C dari min 72°C). Tindakan koreksi benar: langsung meloloskan produk ke kemasan lalu membekukannya.",0,"Produk ditahan, lalu diproses ulang atau dievaluasi. Tidak boleh diloloskan."],
+["Uji mikrobiologi konvensional (inkubasi 48 jam) untuk produk jadi adalah metode pemantauan CCP yang sangat efektif untuk lini cepat berkelanjutan.",0,"Hasil terlalu lambat, produk sudah keluar. Pemantauan CCP harus cepat/real-time (suhu, waktu, pH).",1],
+["Uji cepat swab TPC 24 jam kurang ideal sebagai batas kritis utama pemantauan CCP inline produksi tinggi.",1,"Masih terlalu lambat untuk pemantauan inline."],
+["Batas kritis sterilisasi retort makanan kaleng asam rendah: Fo kurang dari 3,0 menit berdasarkan destruksi spora C. botulinum.",0,"Batas kritisnya Fo minimal 3,0 menit (Fo ≥ 3,0), bukan kurang dari.",1],
+["Verifikasi mencakup pemeriksaan kesesuaian diagram alir dengan kondisi riil di lapangan (on-site verification).",1,""],
+["Tindakan koreksi hanya mencakup tindakan langsung terhadap produk terdampak (karantina/disposisi).",0,"Juga mencakup mencari penyebab, memperbaiki proses, dan mencegah terulang."],
+["Chilling 2-4°C karkas ayam selalu CCP mikrobiologi karena suhu dingin mematikan Salmonella dan Campylobacter.",0,"Dingin hanya menghambat pertumbuhan, tidak membunuh. Kata 'selalu' juga membuat pernyataan keliru.",1],
+["Operator mengubah catatan suhu di logbook agar sesuai target tanpa lapor ke Supervisor QA. Ini pelanggaran berat integritas pemantauan.",1,""],
+["Validasi membuktikan tindakan pengendalian efektif secara ilmiah sebelum diterapkan; verifikasi membuktikan tindakan itu diterapkan benar di lapangan.",1,""],
+["Batas operasi disusun lebih longgar daripada batas kritis untuk memberi margin keamanan.",0,"Batas operasi lebih ketat daripada batas kritis, sebagai peringatan dini sebelum batas kritis terlewati.",1],
+["Pemantauan metal detector tiap 2 jam serta awal dan akhir shift dengan test piece standar (Fe, Non-Fe, SS).",1,""],
+["Setiap lembar rekaman pemantauan CCP wajib mencantumkan nomor lot dan nama produk (ketertelusuran).",1,""],
+["Perubahan formulasi, perbaikan mesin utama, atau lini baru tidak wajib membuat Tim HACCP melakukan re-validasi.",0,"Perubahan signifikan wajib memicu kaji ulang/re-validasi."],
+["Metal detector di pengemasan akhir roti manis jadi CCP jika tidak ada tahap berikutnya yang bisa mendeteksi/menghilangkan logam bermagnet lebih dari 1,5 mm.",1,""],
+["Natrium benzoat di atas batas maksimum regulasi dikategorikan sebagai bahaya fisik.",0,"Itu bahaya kimia."],
+["Kalibrasi termometer retort secara berkala (mis. 6 bulan) adalah kegiatan verifikasi, bukan pemantauan harian.",1,""],
+["Nuget yang lolos saat metal detector mati boleh langsung dijual jika organoleptik sampel acak baik.",0,"Produk ditahan dan diperiksa ulang. Organoleptik tidak mendeteksi logam."],
+["Sortasi visual kerikil pada biji kopi adalah CCP mutlak karena tidak ada tahap lanjutan yang menghilangkannya.",0,"CCP ditetapkan lewat decision tree, bukan 'mutlak'."],
+["Validasi rencana HACCP dilakukan SETELAH diimplementasikan selama 1 tahun.",0,"Validasi dilakukan sebelum implementasi."],
+["Jika kontaminasi silang saat pengirisan daging bisa dihilangkan sepenuhnya oleh sanitasi berkala, tahap pembersihan itu harus jadi CCP.",0,"Cukup dikendalikan lewat PRP/SSOP."],
+["Rekaman pemantauan CCP wajib memuat waktu, nilai aktual, paraf operator, dan verifikasi supervisor.",1,""],
+["Batas kritis 'bebas E. coli per 100 mL' pada air es udang bisa dipantau lewat klorin bebas 1,0-2,0 ppm sebagai parameter pengganti yang valid.",1,"Kunci resmi tidak terlihat. Klorin bebas umum dipakai sebagai parameter pengganti cepat karena uji E. coli terlalu lambat.",2],
+["Menurut SNI ISO 22000, dokumen HACCP kedaluwarsa boleh tetap disimpan di area produksi asal diberi tanda khusus.",0,"Dokumen kedaluwarsa harus ditarik dari titik penggunaan."],
+["Koreksi dengan tip-ex pada rekaman CCP boleh asal ditandatangani Manajer QC.",0,"Koreksi dicoret satu garis, diparaf, dan diberi tanggal."],
+["Pabrik susu: pengendalian di penerimaan bahan baku adalah swab kit cepat, padahal pengendali utama yang mematikan Salmonella ada di tahap pasteurisasi.",1,""],
+["Batas kritis 75°C/15 detik. Terukur 73°C/20 detik dianggap memenuhi karena penurunan suhu dikompensasi waktu, tanpa validasi baru.",0,"Kompensasi harus punya dasar validasi ilmiah."],
+["Salmonella pasca-pasteurisasi pada produk RTE tidak signifikan jika disimpan beku (-18°C) karena pembekuan membunuh semua sel vegetatif.",0,"Pembekuan menghentikan pertumbuhan, tidak membunuh semua patogen."],
+["Pada jus asidifikasi, B. cereus jadi bahaya biologis utama yang mengendalikan proses termal, padahal C. botulinum adalah target utama pada pangan pH di atas 4,6.",0,"Pada produk asam, B. cereus bukan bahaya utama pengendali proses termal."],
+["Batas kritis metal detector 'tidak boleh ada kontaminasi logam' sudah tepat tanpa ukuran sensitivitas test piece.",0,"Batas kritis harus terukur (mis. Fe 1,5 mm, Non-Fe 2,0 mm, SUS 2,5 mm)."],
+["Prosedur pemantauan pH keju: pH meter terkalibrasi 4,01 dan 7,01, lokasi tangki koagulasi, tiap batch, ditandatangani operator QC.",1,"Unsur what, how, where, when, who lengkap."],
+["Pre-frying nuget ayam ditetapkan CCP mikrobiologi walaupun pemasakan akhir oleh konsumen dianggap satu-satunya pengendali bahaya.",1,"Kunci resmi tidak terlihat. Produsen tidak boleh sepenuhnya bergantung pada konsumen.",2],
+["Batas kritis pH yoghurt maksimal 4,6 (C. botulinum). Jika pH 4,8 saat pemantauan akhir, produk menyimpang dari batas kritis.",1,"4,8 melebihi 4,6.",1],
+["Pencatatan log sheet boleh pakai pensil agar mudah dikoreksi.",0,"Wajib tinta permanen."],
+["(UTS) Pabrik dengan 20 variasi produk berprofil risiko sama wajib menyusun 20 dokumen HACCP terpisah tanpa boleh memprioritaskan berdasarkan risiko.",0,"Produk berprofil risiko sama boleh dikelompokkan dalam satu rencana, prioritas boleh berdasar risiko.",1],
+["(UTS) Sosis Ready to Eat punya bahaya mikrobiologi lebih kritis daripada sosis Ready to Cook.",1,"RTE dimakan tanpa pemasakan, jadi tidak ada kill step di konsumen.",1]
+].slice(0,35).map(q=>T(...q));
+const KUL=[
+T("Kelompok immunocompromised dan pasien masa penyembuhan tidak perlu dikategorikan konsumen berisiko tinggi jika pabrik bersertifikat GMP.",0,"Mereka tetap populasi rentan."),
+M("Diagram alir yoghurt: (2) uji kadar lemak, (3) pompa ke tangki pasteurisasi, (4) pemanasan 90°C 15 menit. Urutan simbol (2),(3),(4)?",["Inspection → Transportation → Operation","Storage → Transportation → Inspection","Delay → Operation → Storage","Operation → Inspection → Delay","Inspection → Delay → Transportation"],0,"Uji = segi empat, pompa = panah, pemanasan = lingkaran."),
+M("Tim HACCP pabrik daging beku berisi Manajer Produksi, Supervisor Gudang, Manajer Keuangan. Keahlian apa yang paling utama ditambahkan?",["Legal Officer dan Procurement Officer","Manajer Pemasaran dan HRD","Supervisor K3 dan Staf Akuntansi","Ahli Mikrobiologi dan QC/QA","General Manager dan Kepala Ekspedisi"],3,"Tim harus multidisiplin dengan keahlian teknis produk."),
+M("Perusahaan ingin langsung analisis bahaya dan menetapkan CCP tanpa deskripsi produk dan diagram alir terverifikasi demi hemat waktu. Evaluasinya?",["Berisiko tinggi gagal total, karena analisis bahaya dan CCP bergantung pada deskripsi produk dan diagram alir yang benar","Hanya berdampak pada SSOP","Tepat, lima langkah awal hanya formalitas opsional","Efisien dan diperbolehkan Codex jika dilakukan ahli mikrobiologi"],0),
+T("20 variasi produk berprofil risiko sama wajib 20 dokumen HACCP terpisah tanpa boleh memprioritaskan berdasarkan risiko atau nilai ekonomi.",0,"Produk berprofil risiko sama boleh dikelompokkan dalam satu rencana, dan prioritas boleh berdasar risiko.",1),
+T("Simbol segi empat (Inspection) dipakai saat bahan mengalami penundaan sementara sebelum proses berikutnya.",0,"Penundaan = Delay (huruf D). Segi empat = inspeksi."),
+T("Jika verifikasi lapangan menemukan jalur bahan pembantu yang belum ada di diagram dan berpotensi kontaminasi silang, diagram wajib direvisi sebelum Tahap 6.",1),
+T("Ibu hamil dan menyusui termasuk kelompok populasi rentan.",1),
+T("Anggota tim dari Procurement Officer bertugas mengevaluasi batas kritis pada mesin pengemas otomatis.",0),
+M("Kabag Lab ditunjuk Ketua Tim, tapi Manajer Produksi menolak mengubah prosedur tanpa persetujuan Direktur Utama. Evaluasi manajemen paling tepat?",["Salah, Ketua Tim wajib konsultan eksternal","Tepat, analisis lab satu-satunya tugas utama HACCP","Kurang tepat, Ketua Tim harus Direktur Utama","Perlu menunjuk Wakil Manajemen (Management Representative) sebagai penghubung tim dengan pimpinan puncak dan departemen lain","Tepat, Ketua Tim seharusnya memecat Manajer Produksi"],3),
+M("Diagram alir dibuat di meja kerja. Ketua usul verifikasi cukup konfirmasi lisan Supervisor Produksi saat istirahat tanpa masuk pabrik. Evaluasinya?",["Salah hanya jika belum menerapkan ISO 22000","Melanggar prinsip verifikasi lapangan (on-site): tim harus mengamati langsung, wawancara, dan pengujian nyata","Tepat, masuk area produksi memicu kontaminasi silang","Diterima asal pernyataan tertulis bermaterai","Sangat efisien, Supervisor paling paham lapangan"],1),
+T("Tanpa ahli hukum internal, tim HACCP tidak sah karena Legal Officer anggota wajib yang memimpin identifikasi bahaya mikrobiologi.",0),
+T("Mencantumkan seluruh komponen dan BTP secara rinci dalam deskripsi produk memenuhi hak konsumen (UU No. 8/1999).",1),
+T("Meniadakan suhu dan waktu operasional pada tahap blansing tidak mengurangi validitas diagram alir selama urutan benar.",0,"Parameter proses penting untuk analisis bahaya."),
+T("Mencantumkan kemasan primer, sekunder, tersier bertujuan menganalisis interaksi kemasan dengan produk dan pengaruh lingkungan luar.",1),
+T("Penuangan bahan kimia pembersih disimbolkan lingkaran (Operation).",1),
+T("Pemindahan bahan baku dengan pompa ke mesin pasteurisasi disimbolkan panah (Transportation).",1),
+T("On-site verification harus mencakup wawancara operator dan pengamatan kondisi rutin maupun non-rutin.",1),
+M("Pabrik jus mencantumkan pH 3,8 dan aw 0,98 dari buku teks; auditor memberi temuan mayor. Mengapa tidak valid?",["pH dan aw hanya boleh diukur saat verifikasi diagram","Jus pasteurisasi tidak punya bahaya mikrobiologi","pH dan aw tidak perlu dicantumkan","Karakteristik fisiko-kimia wajib dipastikan lewat sampel primer laboratorium, bukan data sekunder","Data sekunder internet hanya berlaku untuk produk daging"],3),
+T("Ketua Tim HACCP bertanggung jawab langsung kepada pimpinan puncak dan berkoordinasi dengan kepala departemen.",1),
+M("Pabrik biskuit tidak mencantumkan minyak kacang tanah (kurang dari 0,1%) di label bahan. Dampak terburuknya?",["Nomor batch dan kedaluwarsa tidak valid","Aw turun sehingga biskuit lembek","Pelanggaran hak konsumen (UU 8/1999) dan bahaya alergen yang mengancam jiwa konsumen sensitif","Diagram alir tidak bisa diverifikasi","Produk lebih cepat tengik"],2),
+T("Menyerahkan seluruh penyusunan manual HACCP ke konsultan eksternal tanpa melibatkan tim internal adalah langkah tepat.",0),
+T("Tahap rework boleh tidak dimasukkan ke diagram alir karena bahan rework sudah lolos uji kualitas.",0,"Rework berpotensi kontaminasi silang, harus ada di diagram."),
+T("Manajer keuangan sebagai ketua tim tanpa personel mikrobiologi dan rekayasa proses dinilai memadai karena wewenang anggaran tertinggi.",0),
+T("Penetapan konsumen sasaran hanya berdampak pada pemasaran dan tidak memengaruhi penetapan CCP.",0),
+T("Verifikasi diagram alir hanya perlu di area produksi utama, tidak termasuk penerimaan bahan baku dan lab QC.",0),
+M("Verifikasi di pabrik saus tomat: pekerja menambah bumbu lewat jalur samping yang tidak ada di diagram, dan ada potensi tetesan kondensat dari pipa pendingin. Tindakan Tim HACCP?",["Abaikan bumbu manual, fokus uji lab QC","Koreksi dan revisi diagram dengan jalur bumbu, lalu catat potensi bahaya kondensat untuk dianalisis","Biarkan, itu hal biasa","Ubah formulasi di deskripsi produk tanpa memperbarui diagram","Hentikan pabrik permanen dan batalkan rencana HACCP"],1),
+T("Anggota tim dari QC/QA memberi masukan tentang pengendalian mutu dan sistem mutu dalam rencana HACCP.",1),
+T("Informasi kondisi penyimpanan dan shelf life pada deskripsi produk berkaitan langsung dengan penerapan GHP dan GDP.",1),
+T("Bubur bayi instan berisiko tinggi karena konsumennya termasuk salah satu dari lima populasi rentan.",1),
+T("Sosis Ready to Eat memiliki bahaya mikrobiologi lebih kritis daripada sosis Ready to Cook.",1,"RTE dimakan tanpa pemasakan, jadi tidak ada kill step di konsumen.",1),
+T("Wakil Manajemen sebagai koordinator tim berfungsi menghubungkan pimpinan puncak dengan tim dan lembaga sertifikasi.",1),
+T("Sifat fisiko-kimia (kadar air, pH, aw) dipakai memprediksi pertumbuhan patogen atau kerusakan gizi selama penyimpanan.",1),
+T("Pemetaan plant layout, pergerakan pekerja, dan jalur bahan pembantu penting untuk mengidentifikasi kontaminasi silang.",1),
+M("Susu UHT RTD dan susu bubuk formula bayi dinilai berisiko sama karena bahan baku susu segar dari peternakan yang sama. Evaluasinya?",["Tepat, sumber dan teknologi sama-sama pemanasan","Tepat, tidak ada bahaya kimia/fisik","Tepat, RTD menaikkan risiko UHT setara susu bubuk","Tidak tepat, susu bubuk bayi untuk populasi rentan sehingga risikonya jauh lebih tinggi","Tidak tepat, UHT cair seharusnya lebih berisiko"],3),
+T("pH dan aw mi basah boleh ditetapkan dari data sekunder internet tanpa uji sampel primer.",0),
+T("Nomor batch dan tanggal kedaluwarsa pada deskripsi produk membantu traceability dan recall.",1),
+T("Verifikasi diagram alir cukup oleh Ketua Tim lewat tinjauan dokumen di ruang rapat tanpa pengamatan langsung.",0),
+M("Diagram korned sapi kaleng hanya memuat pemotongan, penggaraman, pengalengan, sterilisasi (tanpa air bersih, kemasan kaleng, rework). Dampak paling signifikan pada analisis bahaya?",["Mesin pengemas melambat drastis","Sterilisasi butuh suhu jauh lebih tinggi","Bahaya dari air, kemasan kaleng, dan kontaminasi silang dari rework tidak teridentifikasi","Tidak perlu lagi deskripsi produk","Konsumen sasaran bergeser ke populasi rentan"],2),
+T("Cara distribusi dan petunjuk penyajian tidak memengaruhi analisis bahaya tahap selanjutnya.",0)
+];
+const PRK=[
+M("Susu pasteurisasi tervalidasi, tapi pipa pasca-pasteurisasi bocor dan susu mentah masuk. Masalah keamanan pangannya?",["Penurunan gizi akibat kontaminasi silang","Kontaminasi silang biologis setelah tahap pengendalian","Residu kimia akibat pemanasan","Bahaya fisik akibat pasteurisasi"],1),
+M("Tepung gandum lembap ditumbuhi kapang. Bahaya lain selain kapang?",["Mikotoksin sebagai bahaya kimia","Oksigen sebagai bahaya biologis","Serpihan logam sebagai bahaya biologis","Gluten sebagai bahaya fisik"],0),
+T("Residu pestisida, obat hewan, dan bahan pembersih adalah contoh bahaya kimia.",1),
+M("Cemaran Campylobacter dan Salmonella pada ayam termasuk bahaya...",["alergen","fisik","biologis","kimia"],2),
+M("Botol sambal dicuci sanitiser berkonsentrasi melebihi prosedur lalu dikemas tanpa dibilas. Bahaya paling relevan?",["Kimia akibat residu sanitiser","Biologis akibat bakteri asam laktat","Biologis akibat kontaminasi silang","Fisik akibat pecahan botol"],0),
+M("Bahaya biologis dengan kemungkinan tinggi dan konsekuensi serius. Kesimpulannya?",["Diabaikan karena belum tentu terjadi","Otomatis menjadi CCP","Otomatis dikendalikan supplier","Dipertimbangkan sebagai bahaya signifikan dan ditentukan pengendaliannya"],3,"Tidak otomatis CCP; CCP ditetapkan lewat decision tree."),
+M("Sterilisasi komersial ikan kaleng tidak tercapai. Bahaya biologis penting pada pangan rendah asam kedap udara?",["Clostridium botulinum","Saccharomyces cerevisiae","Salmonella enterica","Lactobacillus plantarum"],0),
+M("Deboning sapi: ada serpihan logam dari pisau rusak. Bahaya utamanya?",["Biologis, logam membawa mikroorganisme","Biologis, serpihan menumbuhkan bakteri","Fisik, benda asing dapat mencederai konsumen","Kimia, logam berasal dari mesin"],2),
+M("Ikan asap siap santap diletakkan di area terbuka dan ditangani operator yang juga menangani ikan mentah. Bahaya paling diperhatikan?",["Kontaminasi silang biologis","Pembentukan benda asing","Peningkatan kadar protein","Penurunan kadar air"],0),
+T("Bahaya kimia selalu bisa dihilangkan dengan pemanasan sehingga tidak perlu dikendalikan saat penerimaan bahan baku.",0),
+T("Lima langkah awal HACCP: tim, deskripsi produk, intended use, diagram alir, verifikasi diagram alir di lapangan.",1),
+M("Kacang panggang dan snack tanpa kacang memakai fasilitas sama tanpa cleaning memadai. Konsumen alergi kacang bereaksi akibat...",["Bahaya fisik","Migrasi logam berat","Pertumbuhan mikroorganisme","Cross-contact alergen"],3),
+T("Intended use hanya untuk strategi pemasaran dan tidak berkaitan dengan analisis keamanan pangan.",0),
+T("Pecahan kaca, serpihan logam, dan batu adalah contoh bahaya fisik.",1),
+M("Udang beku diterima dengan suhu di atas spesifikasi tapi organoleptik normal. Mengapa tidak boleh diputuskan dari penampakan?",["Perubahan suhu memengaruhi bahaya mikrobiologis tanpa selalu terlihat","Seafood berwarna normal pasti aman","Keamanan selalu bisa ditentukan dari warna","Suhu hanya perlu diperiksa untuk produk kering"],0),
+M("Starter culture yoghurt tidak aktif sehingga fermentasi menyimpang. Mengapa perlu dianalisis dari sisi keamanan pangan?",["Starter hanya menentukan berat","Fermentasi tak berhubungan dengan keamanan pangan","Starter hanya memengaruhi warna","Fermentasi bagian dari pengendalian kondisi yang memengaruhi mikroorganisme"],3),
+M("Diagram tertulis: pendinginan setelah pengemasan; di lapangan ternyata sebelum pengemasan. Tindakan paling tepat?",["Perbaiki diagram sesuai kondisi aktual dan verifikasi","Hapus proses pendinginan","Pertahankan karena disahkan manajemen","Abaikan karena produk tetap dipasarkan"],0),
+M("Salad RTE tanpa pemanasan, sayuran dicuci air dengan mutu mikroba tidak terjamin. Bahaya fokus analisis?",["Serpihan logam","Migrasi tinta kemasan","Kontaminasi biologis dari air","Residu antibiotik"],2),
+M("Penerimaan bahan makanan beku siap masak: Salmonella, residu pestisida, serpihan logam. Urutan klasifikasi bahaya?",["Biologis, fisik, kimia","Kimia, biologis, fisik","Fisik, kimia, biologis","Biologis, kimia, fisik"],3),
+M("Susu dari sapi masa withdrawal setelah terapi antibiotik. Bahaya utama?",["Residu antibiotik sebagai bahaya kimia","Antibiotik sebagai bahaya biologis","Bakteri sebagai bahaya fisik","Benda asing sebagai bahaya kimia"],0),
+T("Analisis bahaya tidak hanya mengidentifikasi jenis bahaya, tetapi juga signifikansi dan pengendalian yang sesuai.",1),
+T("Diagram alir harus menggambarkan kondisi aktual sehingga diverifikasi langsung di lokasi produksi.",1),
+T("Bahaya biologis hanya mencakup bakteri patogen, tidak termasuk virus, parasit, atau kapang.",0),
+T("Alergen dapat menjadi isu keamanan pangan meski tidak menyebabkan penyakit pada sebagian besar konsumen.",1),
+M("Minyak goreng keripik dipakai berulang tanpa pengendalian. Berkaitan dengan...",["Bahaya fisik akibat kandungan air","Bahaya alergen akibat oksigen","Bahaya kimia akibat produk degradasi minyak","Bahaya biologis akibat minyak"],2),
+T("Jika bahaya teridentifikasi pada suatu tahap, tahap itu otomatis ditetapkan CCP.",0),
+M("Metal detector setelah penggilingan dan sebelum pengemasan; serpihan logam bahaya signifikan. Kesimpulan paling tepat?",["Pasti prerequisite program","Penggilingan tak perlu dianalisis","Semua tahap sebelum metal detector otomatis CCP","Metal detector dapat dipertimbangkan sebagai CCP"],3),
+M("RPH memisahkan sapi bergejala sakit saat antemortem. Terutama penting karena...",["Mencegah hewan berisiko masuk ke produksi tanpa evaluasi lebih lanjut","Mengurangi biaya pemotongan","Meningkatkan rendemen karkas","Mempercepat penyembelihan"],0),
+M("Setelah membentuk tim dan deskripsi produk susu pasteurisasi, tahap berikutnya dari lima langkah awal?",["Menetapkan tindakan koreksi","Mengidentifikasi intended use","Menetapkan batas kritis","Menentukan CCP"],1),
+M("Intended use makanan bayi ditetapkan, diagram alir disusun dari SOP. Sebelum dipakai analisis bahaya, harus...",["Langsung menetapkan batas kritis","Langsung menentukan CCP","Verifikasi diagram alir di lapangan","Audit pemasok"],2)
+];
+const BASE=()=>[{n:'Kuis M15_A (Benar/Salah)',m:15,qs:Q15},{n:'UTS Kuliah',m:20,qs:KUL},{n:'UTS Praktikum',m:20,qs:PRK}];
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const $=id=>document.getElementById(id),v=id=>$(id).value,app=$('app');
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+let D,S,CUR=0,EI=-1,AR='';
+try{D=JSON.parse(localStorage.getItem('hq')||'null')}catch(e){}
+if(!Array.isArray(D)||!D.length)D=BASE();
+const save=()=>{try{localStorage.setItem('hq',JSON.stringify(D))}catch(e){}};
+function tick(){const e=$('tm');if(e){e.textContent=fmt(Math.max(S.t,0));e.className=S.t<=60?'low':''}}
+function home(){AR='';app.innerHTML=`<h1>Latihan Kuis HACCP</h1><p class="mute">Pilih kuis, kerjakan dengan timer, atau ubah dan tambah soalnya sendiri. Perubahan tersimpan di browser ini.</p>`+D.map((z,i)=>`<div class="card"><h2>${E(z.n)}</h2><p class="mute">${z.qs.length} soal</p><div class="row"><button class="pri" data-a="play" data-i="${i}">Kerjakan</button><button data-a="ed" data-i="${i}">Edit soal</button></div></div>`).join('')+`<div class="row"><button data-a="new">Buat kuis baru</button><button data-a="rs">Kembalikan 3 kuis awal</button></div>`}
+function setup(i){CUR=i;const z=D[i];app.innerHTML=`<button data-a="home">Semua kuis</button><h1>${E(z.n)}</h1><div class="card"><p class="mute">${z.qs.length} soal</p><label for="dur">Waktu (menit)</label><select id="dur">${[...new Set([5,10,15,20,30,45,60,z.m])].sort((a,b)=>a-b).map(m=>`<option ${m==z.m?'selected':''}>${m}</option>`).join('')}</select><label for="rnd">Urutan</label><select id="rnd"><option value="0">Sesuai nomor</option><option value="1">Acak</option></select><div class="row" style="margin-top:18px"><button class="pri" data-a="go" ${z.qs.length?'':'disabled'}>Mulai kuis</button></div></div>`}
+function go(){const z=D[CUR];let ix=z.qs.map((q,i)=>i);if(v('rnd')==='1')ix.sort(()=>Math.random()-.5);S={z,ix,a:{},i:0,t:+v('dur')*60,ask:false,fin:false};S.tm=setInterval(()=>{S.t--;tick();if(S.t<=0)finish()},1000);quiz()}
+function quiz(){const n=S.ix.length,q=S.z.qs[S.ix[S.i]],c=S.a[S.i],left=n-Object.keys(S.a).length;
+app.innerHTML=`<div class="bar"><span>Soal ${S.i+1} dari ${n}</span><span id="tm">${fmt(S.t)}</span></div><div class="card"><p style="font-size:1.1rem;margin-top:0">${E(q.t)}</p>${q.o.map((x,k)=>`<button class="opt ${c===k?'sel':''}" data-a="ans" data-i="${k}">${E(x)}</button>`).join('')}</div><div class="row"><button data-a="pv" ${S.i?'':'disabled'}>Sebelumnya</button><button data-a="nx" ${S.i<n-1?'':'disabled'}>Berikutnya</button><button data-a="quit">Batalkan</button></div><div class="card"><div class="grid">${S.ix.map((x,k)=>`<button data-a="jump" data-i="${k}" class="${S.a[k]!==undefined?'done':''} ${k===S.i?'cur':''}" aria-label="Soal ${k+1}">${k+1}</button>`).join('')}</div></div>`+(S.ask?`<div class="card"><p>${left?left+' soal belum dijawab. ':''}Selesaikan kuis sekarang?</p><div class="row"><button class="pri" data-a="yes">Ya, selesai</button><button data-a="no">Lanjut mengerjakan</button></div></div>`:`<button class="pri" data-a="fn">Selesai</button>`);tick()}
+function finish(){if(!S||S.fin)return;S.fin=true;clearInterval(S.tm);const n=S.ix.length;let ok=0;
+const rv=S.ix.map((x,k)=>{const q=S.z.qs[x],a=S.a[k],r=a===q.a;ok+=r;return `<div class="card rv ${r?'ok':'no'}"><p style="margin-top:0"><b>${k+1}. ${E(q.t)}</b></p><p class="tag">${r?'Jawaban benar':'Jawaban salah'}</p><p style="margin:4px 0">Jawabanmu: ${a===undefined?'kosong':E(q.o[a])}</p>${r?'':`<p style="margin:4px 0">Kunci: ${E(q.o[q.a])}</p>`}${q.e?`<p style="margin-bottom:0">${E(q.e)}</p>`:''}${q.f===2?'<p class="note" style="margin-bottom:0">Kunci soal ini belum pasti.</p>':''}</div>`}).join('');
+app.innerHTML=`<h1>Hasil kuis</h1><div class="card"><div class="big">${Math.round(ok/n*100)}</div><p style="margin:0">${ok} benar dari ${n} soal${S.t<=0?' (waktu habis)':''}</p></div><div class="row"><button class="pri" data-a="play" data-i="${CUR}">Ulangi</button><button data-a="home">Semua kuis</button></div>${rv}`;scrollTo(0,0)}
+function edit(i){CUR=i;AR='';const z=D[i],q=EI>=0?z.qs[EI]:null,tf=!q||(q.o.length===2&&q.o[0]==='Benar'&&q.o[1]==='Salah');
+app.innerHTML=`<button data-a="home">Semua kuis</button><h1>Edit kuis</h1><div class="card"><label for="zn">Nama kuis</label><input id="zn" value="${E(z.n)}"><label for="zm">Waktu bawaan (menit)</label><input id="zm" type="number" min="1" value="${z.m}"></div><h2>Soal (${z.qs.length})</h2>${z.qs.map((x,k)=>`<div class="card row" style="align-items:center;justify-content:space-between"><span style="flex:1;min-width:200px">${k+1}. ${E(x.t.length>110?x.t.slice(0,110)+'...':x.t)}</span><span class="row"><button data-a="eq" data-i="${k}">Ubah</button><button data-a="dq" data-i="${k}">Hapus</button></span></div>`).join('')}<div class="card"><h2>${q?'Ubah soal '+(EI+1):'Tambah soal'}</h2><label for="qt">Teks soal</label><textarea id="qt" rows="3">${q?E(q.t):''}</textarea><label for="qk">Jenis</label><select id="qk"><option value="tf" ${tf?'selected':''}>Benar / Salah</option><option value="mc" ${tf?'':'selected'}>Pilihan ganda</option></select><div id="tfw" ${tf?'':'hidden'}><label for="qa1">Jawaban benar</label><select id="qa1"><option value="0" ${q&&q.a===0?'selected':''}>Benar</option><option value="1" ${q&&q.a===1?'selected':''}>Salah</option></select></div><div id="mcw" ${tf?'hidden':''}><label for="qo">Opsi (satu per baris)</label><textarea id="qo" rows="4">${q&&!tf?E(q.o.join('\n')):''}</textarea><label for="qa2">Nomor opsi yang benar</label><input id="qa2" type="number" min="1" value="${q&&!tf?q.a+1:1}"></div><label for="qe">Pembahasan (opsional)</label><textarea id="qe" rows="2">${q?E(q.e):''}</textarea><p id="ms" class="note"></p><div class="row"><button class="pri" data-a="sq">${q?'Simpan perubahan':'Tambahkan soal'}</button>${q?'<button data-a="cx">Batal ubah</button>':''}</div></div><button data-a="dz">Hapus kuis ini</button>`;if(q)$('qt').scrollIntoView()}
+app.onchange=e=>{if(e.target.id==='qk'){$('tfw').hidden=e.target.value!=='tf';$('mcw').hidden=e.target.value==='tf'}};
+app.oninput=e=>{const z=D[CUR];if(e.target.id==='zn'){z.n=e.target.value;save()}if(e.target.id==='zm'){z.m=Math.max(1,+e.target.value||15);save()}};
+app.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,z=D[CUR];
+switch(a){
+case'home':home();break;
+case'play':setup(i);break;
+case'ed':EI=-1;edit(i);break;
+case'new':D.push({n:'Kuis baru',m:15,qs:[]});save();EI=-1;edit(D.length-1);break;
+case'rs':if(AR==='rs'){D=BASE();save();home()}else{AR='rs';b.textContent='Klik lagi untuk hapus semua perubahan'}break;
+case'go':go();break;
+case'ans':S.a[S.i]=i;quiz();break;
+case'jump':S.i=i;quiz();break;
+case'pv':S.i--;quiz();break;
+case'nx':S.i++;quiz();break;
+case'fn':S.ask=true;quiz();break;
+case'no':S.ask=false;quiz();break;
+case'yes':finish();break;
+case'quit':clearInterval(S.tm);home();break;
+case'eq':EI=i;edit(CUR);break;
+case'cx':EI=-1;edit(CUR);break;
+case'dq':z.qs.splice(i,1);EI=-1;save();edit(CUR);break;
+case'dz':if(AR==='dz'){D.splice(CUR,1);save();home()}else{AR='dz';b.textContent='Klik lagi untuk menghapus kuis ini'}break;
+case'sq':{const t=v('qt').trim(),ms=$('ms');if(!t){ms.textContent='Isi teks soal dulu.';return}
+let o,k;if(v('qk')==='tf'){o=['Benar','Salah'];k=+v('qa1')}else{o=v('qo').split('\n').map(s=>s.trim()).filter(Boolean);k=+v('qa2')-1;if(o.length<2||!(k>=0&&k<o.length)){ms.textContent='Isi minimal 2 opsi dan nomor jawaban benar yang sesuai.';return}}
+const q={t,o,a:k,e:v('qe').trim()};if(EI>=0)z.qs[EI]=q;else z.qs.push(q);EI=-1;save();edit(CUR);break}
+}};
+home();
+</script>
+</body>
+</html>
